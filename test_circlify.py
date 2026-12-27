@@ -3,6 +3,7 @@
 
 """Tests for circlify"""
 
+import math
 import unittest
 
 import hypothesis as h
@@ -66,6 +67,21 @@ class SpecialCases(unittest.TestCase):
         with self.assertRaises(ValueError) as context:
             _ = circ.circlify([-1.0] * 3)
         self.assertIn("must be positive", str(context.exception))
+
+    def test_non_positive_or_non_finite_values(self):
+        """Zero, NaN and infinity are rejected, numeric or in a dict."""
+        for value in [0.0, math.nan, math.inf, -math.inf]:
+            for data in ([value, 1.0], [{"datum": value}, {"datum": 1.0}]):
+                with self.subTest(data=data):
+                    with self.assertRaises(ValueError) as context:
+                        _ = circ.circlify(data)
+                    self.assertIn("must be positive and finite", str(context.exception))
+
+    def test_negative_dict_datum(self):
+        """A negative datum in a dict is rejected like a numeric value."""
+        with self.assertRaises(ValueError) as context:
+            _ = circ.circlify([{"datum": -1.0}, {"datum": 1.0}])
+        self.assertIn("must be positive and finite", str(context.exception))
 
     def test_tiny_values_warning(self):
         """Tiny values cause stability issues and should generate a warning."""

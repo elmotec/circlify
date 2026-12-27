@@ -534,19 +534,22 @@ def _handle(data, level, fields=None):
     for datum in data:
         if isinstance(datum, dict):
             value = datum[datum_field]
-            elements.append(Circle(r=value + 0, level=level, ex=datum))
-            continue
-        if datum <= 0.0:
-            raise ValueError("input data must be positive. Found " + str(datum))
-        if datum <= _eps:
+            ex = datum
+        else:
+            value = datum
+            ex = {"datum": datum}
+        try:
+            valid = math.isfinite(value) and value > 0.0
+        except TypeError as err:
+            raise TypeError("dict or numeric value expected") from err
+        if not valid:
+            raise ValueError("input data must be positive and finite. Found " + str(value))
+        if value <= _eps:
             log.warning(
-                f"input data {datum} is small and could cause stability issues. "
+                f"input data {value} is small and could cause stability issues. "
                 "Can you scale the data set up or drop insignificant elements?"
             )
-        try:
-            elements.append(Circle(r=datum + 0, level=level, ex={"datum": datum}))
-        except TypeError as err:  # if it fails, assume dict.
-            raise TypeError("dict or numeric value expected") from err
+        elements.append(Circle(r=value + 0, level=level, ex=ex))
     return sorted(elements, reverse=True)
 
 
