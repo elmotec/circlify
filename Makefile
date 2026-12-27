@@ -41,5 +41,11 @@ upgrade: ## Upgrade locked dependencies and pre-commit hooks
 release: ## Bump the version and update the changelog
 	uv run --locked cz bump --changelog --retry ${RELEASE_OPTIONS}
 
+release: ## Bump the version and update the changelog
+	uv run --locked cz bump --changelog --retry ${RELEASE_OPTIONS}
+
+release-deps:  ## bump the version, update the change log and push for dependency updates
+	uv run --locked cz bump --changelog --retry ${RELEASE_OPTIONS} --increment patch --bump-message "build: dependency updates"
+
 clean: ## Remove generated build, test, and coverage files
 	rm -rf build dist htmlcov .pytest_cache .coverage coverage.xml
